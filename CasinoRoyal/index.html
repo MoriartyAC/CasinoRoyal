@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1011">
+  <meta name="color-scheme" content="dark">
+  <title>CasinoRoyal · Blackjack</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg viewBox="0 0 44 40" aria-hidden="true"><path fill="currentColor" d="M1 9l10.8 7.1L14 6l8 8.2L30 6l2.2 10.1L43 9l-6.7 20H7.7zM8.5 32h27l-1.1 3H9.6z"/><path fill="#0d1011" d="M22 17l4.2 5.2q1 3.8-3.6 2.3l1.1 2.6h-3.4l1.1-2.6q-4.6 1.5-3.6-2.3z"/><circle cx="22" cy="6" r="2.6" fill="currentColor"/></svg>
+        <span>Casino<span>Royal</span></span>
+      </div>
+      <nav aria-label="Tools">
+        <button data-open="guide" class="quiet" title="How it works"><i data-icon="book"></i><span>How it works</span></button>
+        <button data-open="rules" class="outline"><i data-icon="settings"></i>Table rules</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1>Blackjack</h1>
+        <div id="summary"></div>
+      </div>
+      <div class="switch" role="group" aria-label="Input mode">
+        <button id="manual" aria-pressed="false"><i data-icon="keyboard"></i>Manual entry</button>
+        <button id="demo" aria-pressed="true"><i data-icon="film"></i>Demo shoe</button>
+      </div>
+    </div>
+    <section class="stats panel" aria-label="Hi-Lo shoe count">
+      <div class="metric">
+        <div class="metric-label">Running count<button aria-label="About the running count" data-topic="count" class="hint" data-open="guide"><i data-icon="info"></i></button></div>
+        <div class="value"><strong id="running">0</strong><span id="spark"></span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">True count<button aria-label="About the true count" data-topic="count" class="hint" data-open="guide"><i data-icon="info"></i></button></div>
+        <div class="value"><strong id="trueCount">0.00</strong><span class="lo">Hi-Lo</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Decks remaining</div>
+        <div class="value"><strong id="decks"></strong><span class="denom" id="totalDecks"></span><i data-icon="layers"></i></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Cards seen</div>
+        <div class="value"><strong id="seen">0</strong><span class="denom" id="size"></span><div id="meter"></div></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="game panel" aria-label="Hand and shoe controls">
+        <div id="felt">
+          <div class="felt-noise"></div>
+          <div class="felt-label"><span class="live"></span><span id="handLabel"></span></div>
+          <button class="reset" id="reset" title="Restart demo"><i data-icon="restart"></i><span>Restart</span></button>
+          <div id="mark" aria-hidden="true"></div>
+          <div id="chips" aria-hidden="true"></div>
+          <div class="seat house" id="dealerHand"></div>
+          <div class="seat you" id="playerHand"></div>
+        </div>
+        <div class="playback" id="playback">
+          <div class="controls">
+            <button id="prev" aria-label="Previous hand" title="Previous hand (←)"><i data-icon="prev"></i></button>
+            <button class="primary" id="play" aria-label="Play shoe" title="Play shoe (Space)"><i data-icon="play"></i></button>
+            <button id="next" aria-label="Next hand" title="Next hand (→)"><i data-icon="next"></i></button>
+          </div>
+          <input id="seek" type="range" min="1" step="1" value="1" aria-label="Replay hand">
+          <span id="progress"></span>
+          <label class="speed">
+            <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+            <i data-icon="down"></i>
+          </label>
+        </div>
+        <div class="entry" id="entry" hidden>
+          <div class="entry-bar">
+            <div id="targets" class="switch" role="group" aria-label="Where to add a card">
+              <button data-target="player">Player</button><button data-target="dealer">Dealer</button><button data-target="past">Seen earlier</button>
+            </div>
+            <button class="quiet" id="undo" title="Undo last entry (Backspace)"><i data-icon="undo"></i>Undo</button>
+            <button class="primary" id="finish" title="Keep visible cards and clear the table (Enter)">Next hand<i data-icon="arrow"></i></button>
+          </div>
+          <div id="ranks" role="group" aria-label="Enter a card"></div>
+          <div class="note" id="entryHint"></div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <section class="actions panel" aria-labelledby="ev-heading">
+          <div class="row action-title"><h2 id="ev-heading">Action EV<button class="hint" aria-label="About action EV" data-topic="action" data-open="guide"><i data-icon="info"></i></button></h2>
+            <span class="unit">Units per original bet</span>
+          </div>
+          <div id="decision" aria-live="polite"></div>
+          <div id="chart"></div>
+          <p id="context"></p>
+        </section>
+        <section class="edge panel">
+          <div class="row">
+            <h2>Pre-deal edge<button class="hint" aria-label="About the pre-deal estimate" data-topic="predeal" data-open="guide"><i data-icon="info"></i></button><span class="pill">Estimate</span></h2>
+            <strong id="edgeValue"></strong>
+          </div>
+          <div id="interval"></div>
+        </section>
+      </aside>
+    </div>
+    <section class="panel recent" aria-label="Card history">
+      <div class="row"><h2>Recent cards</h2><button class="quiet" id="history" data-open="log">View history<i data-icon="arrow"></i></button></div>
+      <div id="strip"></div>
+    </section>
+    <footer><span><i data-icon="lock"></i>Local session · Clears on reload</span><span>Practice &amp; analysis only</span></footer>
+  </main>
+
+  <dialog id="rules" aria-labelledby="rules-title">
+    <form id="config">
+      <div class="row modal-head"><h2 id="rules-title">Table rules</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+      <div class="body fields">
+        <label>Decks in shoe<select name="decks"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+        <label>Dealer on soft 17<select name="h17"><option value="stand">Stand (S17)</option><option value="hit">Hit (H17)</option></select></label>
+        <label>Blackjack pays<select name="payout"><option value="1.5">3:2</option><option value="1.2">6:5</option></select></label>
+        <label>Double down<select name="double"><option value="yes">Any first two cards</option><option value="no">Disabled</option></select></label>
+        <div class="detail">US hole card with peek. No splits, surrender or insurance. Changes apply to both modes. The recorded demo hands stay fixed when you change the playing rules.</div>
+        <div id="warning" hidden>Changing deck count starts new shoes and clears manual entries.</div>
+      </div>
+      <div class="modal-foot"><button type="button" class="close outline">Cancel</button><button type="submit" class="primary" id="apply">Apply rules</button></div>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="row modal-head"><h2 id="guide-title">How it works</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body prose">
+      <h3>Explore the demo</h3>
+      <p>Each stop shows an opening hand from a seeded shuffle. Dealer blackjacks are skipped because there is no decision. All previous cards, including dealer holes and extra draws, are revealed between hands. The solver sees only previous cards and the current exposed ranks. Later draws remain unknown.</p>
+      <p>Use ← and → to step, or Space to play. The demo opens partway through a six-deck shoe. Restart returns to the first deal.</p>
+      <h3>Record a hand</h3>
+      <p>Manual entry has its own shoe. Add two player ranks, then the dealer upcard. Select Player for hits or Dealer to replace the upcard. Use Seen earlier for any additional exposed ranks outside the hand, including earlier discards. Leave hidden cards out.</p>
+      <p>Next hand moves the active cards into history. Log any newly revealed hole card or dealer draws under Seen earlier before the next deal. Undo reverses the last edit. Keys A, 2–9, 0 or T, J, Q, K enter ranks. Backspace undoes and Enter advances. Suits are illustrative.</p>
+      <h3 id="help-count">Hi-Lo count</h3>
+      <p>Start at zero. Add 1 for 2–6, zero for 7–9 and −1 for 10, J, Q, K or A. Running count includes all visible ranks. True count divides it by unseen cards / 52, including the unknown hole. The chart uses deal order, with the dealer upcard between the first two player cards.</p>
+      <h3 id="help-action">Choosing an action</h3>
+      <p>Maximize expected net units per original bet using the actual remaining rank counts. The solver enumerates draws without replacement. Against an ace or ten-value upcard it assumes the US dealer has checked and does not have blackjack. The solver averages over every eligible hidden card. The bars share a zero marker and scale within each hand. If every option loses on average, the best action has the smallest expected loss.</p>
+      <p>Hit continues with the better of hit and stand at each draw. Double takes one card and settles at twice the stake. A push pays zero. A natural pays the table rate after a clear peek. No splits, surrender, insurance or side bets. All pairs play as one hand.</p>
+      <h3 id="help-predeal">Pre-deal edge is separate</h3>
+      <p>Estimated player return before seeing either starting hand, using only prior exposures. Each of 250,000 seeded trials deals without replacement and includes dealer naturals. Its fixed strategy estimates choices using starting rank frequencies with replacement. The 95% interval measures Monte Carlo sampling error only. It excludes strategy approximation error.</p>
+      <p>The same count can give different EVs. A favorable hand can occur in a losing shoe. No result guarantees a win. All data stays in this tab until reload.</p>
+    </div>
+  </dialog>
+  <dialog id="log" aria-labelledby="log-title">
+    <div class="row modal-head"><h2 id="log-title">Shoe history</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body"><div id="logSummary" class="detail"></div><div id="logTable"></div></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <div class="row modal-head"><h2 id="confirm-title">Reset manual shoe?</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body prose"><p>This clears the active hand, earlier cards and count. The demo shoe stays at its current hand.</p></div>
+    <div class="modal-foot"><button class="close outline">Cancel</button><button class="primary" id="clear">Reset shoe</button></div>
+  </dialog>
+  <div id="message" role="status" hidden></div>
+  <script src="blackjack.js"></script>
+  <script src="session.js"></script>
+  <script src="art.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
