@@ -1,0 +1,1335 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c1011">
+  <meta name="color-scheme" content="dark">
+  <title>CasinoRoyal · Blackjack</title>
+  <link rel="icon" href="data:,">
+  <style>
+:root{
+  --bg:#0c1011;--panel:#151a1c;--border:#293033;--fg:#f4f5f3;--soft:#a3adaf;--muted:#839092;
+  --gold:#edca85;--gold-dark:#322a1e;--mint:#61dcab;--red:#ff8887;--radius:17px;--gap:20px;
+  color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+  font-synthesis:none;font-size:15px;color:var(--fg);background:var(--bg);
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums
+}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{min-width:320px;background:radial-gradient(ellipse at 50% -15%,#1f282932,transparent 75%)}
+[hidden]{display:none!important}
+button,select,input{font:inherit;cursor:pointer;color:inherit;accent-color:var(--gold)}
+button,select{border:0;background:none}
+button,.switch,.controls,.row,nav,.brand,.top,.heading,.metric-label,.value,.entry-bar,.playback,.felt-label,.speed,footer,footer span,h2,.modal-foot,.decision,.bar-row,.seat,.hand-cards{display:flex;align-items:center}
+button{gap:8px;justify-content:center;border-radius:9px;font-weight:550;white-space:nowrap;font-size:14px;transition:background .14s,color .14s,transform .14s;padding:0}
+button:disabled{opacity:.32;cursor:default}
+button:active:not(:disabled){transform:scale(.97)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:hover:not(:disabled){color:var(--gold)}
+.icon{width:18px;height:18px;flex:none;display:block}
+.outline,.primary{padding:0 16px;height:39px}
+.outline{background:#1b2022;border:1px solid #373e40;color:#eceeed}
+.outline:hover:not(:disabled){background:#242a2c}
+.primary{color:#211c11;background:linear-gradient(115deg,#f8d998,#e5be78);border:1px solid #ffdf9c77;font-weight:650}
+.primary:hover:not(:disabled){color:#15130b;background:#ffe2a9}
+.quiet{color:#bac2c3;font-weight:500}
+.row,.top,.heading,footer{justify-content:space-between}
+.wrap{width:min(90%,1272px);margin:auto}
+header{border-bottom:1px solid #252b2d;background:#0f1314}
+.top{height:68px}
+.brand{gap:10px;font:600 27px Georgia,"Times New Roman",serif;letter-spacing:-1.2px;color:#fbfaf5}
+.brand svg{width:37px;height:37px}
+.brand span span,.brand svg{color:var(--gold)}
+nav{gap:26px}
+.heading{padding:29px 0 24px;gap:16px}
+h1{font-size:36px;letter-spacing:-1.45px;font-weight:635;line-height:1.08}
+#summary{margin-top:10px;color:var(--soft);font-size:14px;line-height:1.4}
+#summary b{margin:0 10px;color:#5e696b;font-size:12px}
+.switch{padding:4px;border-radius:12px;border:1px solid var(--border);background:#111617;gap:3px}
+.switch button{color:var(--soft);height:36px;padding:0 17px}
+.switch button[aria-pressed=true]{background:#302b21;color:var(--gold);box-shadow:inset 0 0 0 1px #9e82503f,0 1px 5px #070b0b36}
+.panel{border:1px solid var(--border);background:var(--panel);border-radius:var(--radius)}
+.stats{display:grid;grid-template-columns:1.08fr .92fr 1fr 1.06fr;padding:21px 0;margin-bottom:var(--gap)}
+.metric{min-width:0;padding:0 clamp(19px,2.25vw,36px)}
+.metric+.metric{border-left:1px solid #303739}
+.metric-label{color:#b8c0c1;gap:5px;font-size:14px;font-weight:500;min-height:20px}
+.hint{color:#819092;height:20px;width:20px}
+.hint .icon{width:16px;height:16px}
+.value{height:37px;margin-top:7px;gap:7px}
+.value strong{font-size:32px;font-weight:600;letter-spacing:-1px}
+.pos{color:var(--mint)}
+.neg{color:var(--red)}
+#spark{margin-left:auto;max-width:51%;width:122px;line-height:0}
+#spark svg{width:100%;height:44px}
+.denom{color:#96a1a2;font-size:17px;align-self:flex-end;padding:0 0 4px}
+.value>.icon{margin-left:auto;color:#7d898d;width:31px;height:31px;stroke-width:1.35}
+.lo,.pill{font-weight:500;font-size:12px;letter-spacing:.15px;padding:4px 8px;border-radius:6px;line-height:1.1;background:#242c2e;color:#bfcbcd}
+.lo{margin-left:auto}
+#meter{display:flex;gap:3px;flex:1;max-width:104px;margin-left:auto;padding-left:8px;justify-content:flex-end}
+#meter i{width:5px;height:20px;border-radius:2px;background:#343e40}
+#meter i.on{background:var(--gold)}
+.workspace{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(388px,1fr);gap:var(--gap);align-items:stretch}
+.game{display:flex;flex-direction:column;overflow:hidden;box-shadow:0 6px 20px #0001}
+#felt{position:relative;overflow:hidden;isolation:isolate;min-height:clamp(348px,28.9vw,419px);flex:1;container-type:size;
+  background:radial-gradient(ellipse at 51% 44%,#197855 0%,#0f6348 41%,#0b4839 76%,#08382e 100%);
+  box-shadow:inset 0 0 0 1px #a2e7c72c,inset 0 0 44px #04191452;border-radius:16px 16px 0 0}
+.felt-noise{position:absolute;inset:0;opacity:.36;pointer-events:none;mix-blend-mode:soft-light;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0H160V160H0z' filter='url(%23f)'/%3E%3C/svg%3E")}
+#mark{position:absolute;left:-2%;width:104%;top:23%;height:37%;color:#e5c982;opacity:.72;z-index:-1}
+#mark svg{height:100%;width:100%;overflow:visible}
+#chips{position:absolute;left:3%;bottom:5%;width:min(20%,38cqh);filter:drop-shadow(0 6px 6px #02151082) drop-shadow(1px 2px 1px #02151066);z-index:-1}
+#chips svg{display:block}
+.felt-label,.reset{position:absolute;top:18px;padding:7px 11px;border-radius:24px;z-index:1;font-size:13px;gap:7px;color:#dcefe8;line-height:17px}
+.felt-label{left:19px;background:#042e27a8;letter-spacing:.1px;border:1px solid #85d4b328;font-weight:550}
+.live{width:6px;height:6px;background:#72e7b8;border-radius:50%;box-shadow:0 0 6px #66ebbb42}
+.reset{right:13px;color:#e1efe9db;font-weight:500;height:32px}
+.reset .icon{width:16px;height:16px}
+.reset:hover{background:#051e1938}
+.seat{position:absolute;justify-content:center;width:100%;left:0;--card:min(23cqh,14cqw);height:calc(1.4 * var(--card));pointer-events:none}
+.house{top:7.4%}
+.you{bottom:9.2%;--card:min(24.5cqh,14.5cqw)}
+.hand-cards{position:relative;justify-content:center;height:100%;isolation:isolate}
+.card,.ghost{display:block;width:var(--card);height:100%;border-radius:calc(var(--card) * .077);flex:none}
+.card{background:linear-gradient(130deg,#fff 6%,#f9f8f4 58%,#efeeeb);box-shadow:inset 0 0 0 1px #171b1b15,0 2px 0 #c8c6bb,0 4px 6px #02160e63,0 11px 17px #02160e40}
+.hand-cards>:is(.card,.ghost)+:is(.card,.ghost){margin-left:calc(var(--space) - var(--card))}
+.hand-cards>svg{transform:rotate(var(--angle,0deg)) translateY(var(--lift,0))}
+.ghost{border:1px dashed #d2efda78;background:#083b3026;display:grid;place-items:center;color:#d7ede397;font-size:28px}
+.seat-title{position:absolute;right:calc(100% + 26px);font-size:12px;font-weight:600;letter-spacing:1.7px;color:#def1e8cf;text-transform:uppercase;white-space:nowrap}
+.score{position:absolute;left:calc(100% + 25px);color:#fff9e9;background:#083629dd;box-shadow:0 2px 3px #00110e1f;border:1px solid #e2dfb84a;min-width:37px;padding:7px 10px;text-align:center;white-space:nowrap;
+  border-radius:25px;font-size:17px;font-weight:600}
+.you .score{border-color:#efd79699;color:#ffe19e}
+.seat[role=button]{cursor:pointer;pointer-events:auto}
+.seat[role=button]:focus-visible{outline:1px dashed var(--gold);outline-offset:3px}
+.seat.selected .ghost{border:1.5px dashed var(--gold);color:var(--gold)}
+.seat.selected .seat-title{color:var(--gold)}
+.playback{min-height:74px;gap:21px;padding:12px 23px;border-top:1px solid #ffffff0a}
+.controls{gap:13px}
+.controls button:not(.primary){width:27px;height:37px;color:#dbe0de}
+.controls .primary{width:39px;height:39px;border-radius:50%;padding:0}
+.controls .icon{height:20px;width:20px}
+#seek{--progress:0%;width:0;flex:1;margin:0;border:0;appearance:none;background:linear-gradient(to right,var(--gold) 0 var(--progress),#3b4445 var(--progress) 100%);height:5px;border-radius:10px}
+#seek::-webkit-slider-thumb{appearance:none;width:13px;height:13px;border-radius:50%;background:var(--gold);box-shadow:0 1px 3px #10121166}
+#seek::-moz-range-thumb{width:13px;height:13px;border:0;border-radius:50%;background:var(--gold)}
+#progress{font-size:14px;white-space:nowrap;color:#b5bfc1}
+#progress b{font-weight:550;color:var(--fg)}
+.speed{position:relative}
+.speed select{appearance:none;min-width:61px;padding:7px 21px 7px 10px;border-radius:8px;background:#1e2527;border:1px solid #323b3e;font-size:13px;font-weight:550}
+.speed .icon{position:absolute;right:7px;width:13px;pointer-events:none}
+.entry{padding:16px 20px 13px}
+.entry-bar{gap:14px}
+.entry button{font-size:13px}
+.entry .switch{padding:3px}
+.entry .switch button,.entry .primary{padding:0 12px;height:31px}
+#undo{margin-left:auto}
+#ranks{display:grid;grid-template-columns:repeat(13,1fr);gap:6px;margin:15px 0 10px}
+#ranks button{height:42px;border:1px solid #41494a;background:#242b2d;font-size:17px;font-weight:600;border-radius:8px}
+#ranks button:hover{border-color:var(--gold);background:var(--gold-dark)}
+.note{color:var(--soft);font-size:13px;line-height:1.4}
+.right{display:flex;flex-direction:column;gap:16px;min-width:0}
+.actions,.edge,.recent{padding:22px 24px}
+.actions{display:flex;flex-direction:column;flex:1}
+h2{font-size:19px;letter-spacing:-.38px;font-weight:600;gap:6px}
+.unit,#interval,#context{color:var(--soft);font-size:13px}
+#decision{margin:19px 0}
+.decision{padding:15px 16px;background:linear-gradient(104deg,#15352d,#162b26);border:1px solid #285447;border-radius:12px;gap:13px}
+.act-icon{color:#72e1b8;border:1px solid #3a6556;background:#23504366;width:42px;height:42px;display:grid;place-items:center;border-radius:11px}
+.act-icon .icon{width:25px;height:25px}
+.decision small{font-size:12px;color:#a5ccbd;font-weight:500;display:block;margin-bottom:4px}
+.decision strong{font-size:24px;display:block;letter-spacing:-.6px;line-height:1.08;font-weight:600;color:var(--mint)}
+.decision>span:last-child{margin-left:auto;color:#b7ceca;font-size:13px;white-space:nowrap}
+.decision.neutral{background:#1d2526;border-color:#303b3b}
+.neutral small,.neutral .act-icon,.neutral strong{color:#cbd4d3}
+.neutral .act-icon{background:#263033;border-color:#404b4e}
+.neutral strong{font-size:20px}
+#chart{display:flex;flex-direction:column;justify-content:center;flex:1}
+.bar-row{gap:14px;min-height:43px;flex:1}
+.bar-row .name{width:64px;color:#d7dedd;font-size:15px;font-weight:500}
+.bar-row strong{font-size:16px;letter-spacing:.15px;text-align:right;width:68px;font-weight:550}
+.axis{height:10px;flex:1;position:relative;display:block;background:#262e30;border-radius:3px}
+.axis i{position:absolute;top:0;bottom:0;display:block;border-radius:3px;background:#65b99a}
+.axis i.loss{background:#da7e7c}
+.axis i.best{background:var(--mint)}
+.axis i.best.loss{background:var(--red)}
+.axis:after{content:"";position:absolute;left:var(--zero);top:-6px;bottom:-6px;border-left:1px solid #849393}
+.bar-row.top-action .name{color:var(--mint)}
+#context{border-top:1px solid #2c3335;margin-top:17px;padding-top:15px;line-height:1.55}
+.empty-chart{color:var(--soft);line-height:1.6;font-size:15px}
+.empty-chart b{color:var(--fg);font-weight:550}
+.edge{padding:18px 24px}
+.edge h2{font-size:16px;letter-spacing:-.1px}
+.pill{background:#312b20;color:#dfc692;margin-left:3px;font-size:11px}
+.edge strong{font-size:19px;font-weight:600}
+#interval{margin-top:9px;line-height:1.4}
+.recent{margin-top:var(--gap);padding:19px 24px 22px}
+.recent h2{font-size:17px}
+.recent button{font-size:13px;color:#c7d0d1}
+#strip{display:flex;align-items:center;gap:8px;overflow:hidden;margin-top:17px;min-height:44px}
+.mini{display:flex;align-items:center;justify-content:center;gap:3px;color:#eef0f0;background:#202729;border:1px solid #374042;border-radius:8px;font-size:16px;font-weight:600;min-width:0;flex:1;height:44px;max-width:62px}
+.mini span{font:17px Georgia,serif}
+.red{color:#ff8283}
+.mini.current{border-color:#8b754f;background:#292923}
+footer{padding:19px 0 24px;color:#879395;font-size:12px}
+footer span{gap:6px}
+footer .icon{width:13px;height:13px}
+dialog{color:var(--fg);border-radius:18px;border:1px solid #3b4647;box-shadow:0 24px 88px #0009;padding:0;background:var(--panel);max-height:90vh;max-width:calc(100vw - 30px);width:490px}
+dialog[open],dialog form{display:flex;flex-direction:column;overflow:hidden}
+dialog::backdrop{background:#0009;backdrop-filter:blur(5px)}
+.modal-head,.modal-foot{padding:19px 23px;border-bottom:1px solid var(--border);flex:none}
+.modal-head h2{font-size:21px}
+.modal-head .close{color:var(--soft);width:30px;height:30px;background:#21292a}
+.modal-foot{justify-content:flex-end;gap:12px;border-top:1px solid var(--border);border-bottom:0}
+.body{padding:21px 23px;overflow:auto}
+#guide,#log{width:595px}
+.fields{display:grid;gap:16px}
+.fields label{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px;font-weight:550}
+.fields select{background:#202829;border-radius:9px;border:1px solid #384344;min-width:180px;padding:10px 12px;font-weight:450}
+.detail,.prose p,#warning{font-size:14px;line-height:1.56;color:#bcc6c6}
+.prose h3{font-size:16px;color:var(--gold);margin:18px 0 7px;letter-spacing:-.1px}
+.prose h3:first-child{margin-top:0}
+.prose p+p{margin-top:10px}
+#warning{color:var(--gold)}
+#log .body{padding-top:0}
+#log .detail{padding:16px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:10px 6px;border-bottom:1px solid var(--border)}
+th{color:#b6bebe;position:sticky;top:0;background:#1e2628;font-weight:500}
+td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right}
+#message{position:fixed;bottom:24px;z-index:10;left:50%;transform:translateX(-50%);border:1px solid #545045;border-radius:10px;box-shadow:0 8px 23px #0006;padding:13px 20px;color:var(--gold);background:#222829;max-width:90vw;width:max-content}
+@media(min-width:1650px){.heading{padding:36px 0 30px}.stats{padding:25px 0}.top{height:74px}}
+@media(max-width:1220px){
+  :root{--gap:16px}
+  .wrap{width:93%}
+  .heading{padding:24px 0 20px}
+  .actions,.edge{padding:18px 19px}
+  .right{gap:13px}
+  .workspace{grid-template-columns:minmax(0,1.52fr) minmax(358px,1fr)}
+  .stats{padding:17px 0}
+  .value strong{font-size:30px}
+  .seat-title{right:calc(100% + 17px)}
+  .score{left:calc(100% + 17px)}
+  #decision{margin:16px 0}
+  .bar-row{min-height:38px}
+  .playback{padding:12px 18px;gap:16px;min-height:68px}
+  #context{margin-top:13px;padding-top:12px}
+  .entry{padding:13px 14px}.entry-bar{gap:10px}
+  .entry .switch button,.entry .primary{padding:0 10px}
+}
+@media(max-width:1010px){
+  .wrap{width:95%}
+  .metric{padding:0 16px}
+  .entry button{font-size:12px;gap:5px}
+  #ranks{gap:4px}
+  .entry .switch button,.entry .primary{padding:0 7px}
+  .decision{padding:13px 11px;gap:10px}
+  .decision strong{font-size:22px}
+  .decision>span:last-child{font-size:12px}
+  .playback{gap:12px}
+  .controls{gap:9px}
+}
+@media(max-width:900px){
+  .wrap{width:92%}
+  .workspace{grid-template-columns:100%}
+  .stats{grid-template-columns:repeat(2,1fr);padding:0}
+  .metric{padding:14px 20px}
+  .metric:nth-child(odd){border-left:0}
+  .metric:nth-child(n+3){border-top:1px solid var(--border)}
+  .value{height:30px;margin-top:5px}
+  .value strong{font-size:26px}
+  .denom{font-size:15px;padding-bottom:2px}
+  .metric-label{font-size:13px}
+  .heading{flex-wrap:wrap}
+  .right{gap:var(--gap)}
+  #felt{min-height:clamp(320px,52vw,405px)}
+  .controls{gap:14px}
+  .playback{gap:18px}
+  .entry .switch button,.entry .primary{padding:0 13px}
+  .entry button{font-size:14px}
+  .bar-row{min-height:41px}
+  .decision{padding:15px}
+  .entry{padding:16px}
+  #ranks{gap:7px}
+  .right .actions{min-height:310px}
+  .heading .switch button{font-size:13px;padding:0 10px}
+  h1{font-size:31px}
+  #summary{font-size:13px}
+  #summary b{margin:0 7px}
+}
+@media(max-width:720px){
+  .top{height:60px}
+  .brand{font-size:23px;gap:6px}.brand svg{width:31px}
+  nav{gap:14px}nav .quiet span{display:none}
+  nav .quiet{height:36px;width:26px}
+  nav .outline{font-size:13px;padding:0 10px;height:35px;gap:6px}
+  nav .icon{width:17px;height:17px}
+  .heading{padding:19px 0 14px;gap:13px}
+  .heading .switch{width:100%}
+  .heading .switch button{flex:1;padding:0 6px;height:32px}
+  #summary{margin-top:7px}
+  .entry .switch button,.entry .primary{padding:0 9px}
+  .entry button{font-size:12px}
+  .metric{padding:13px}
+  .metric-label{font-size:13px;white-space:nowrap}
+  .value strong{font-size:25px}
+  .value>.icon{width:25px;height:25px}
+  #meter{gap:2px;padding-left:3px}
+  #meter i{height:15px}
+  .reset,.felt-label{top:10px;font-size:12px}
+  .felt-label{left:12px}.reset{right:8px}
+  .playback{gap:12px;min-height:62px;padding:10px 13px}
+  #felt{min-height:60vw}
+  .seat-title{font-size:10px;letter-spacing:1.1px}
+  .score{font-size:14px;padding:6px;min-width:32px}
+  #mark{width:122%;left:-11%;height:32%;top:26%}
+  #chips{left:1%;bottom:3%;width:20%}
+  .seat{--card:min(23cqh,15cqw)}
+  .house{top:9%}
+  .you{bottom:9%}
+  #ranks{grid-template-columns:repeat(7,1fr);margin-top:12px}
+  #ranks button{height:38px;font-size:16px}
+  .recent{padding:16px}
+  footer{font-size:11px}
+}
+@media(max-width:560px){
+  :root{--gap:12px;--radius:14px}
+  .top{height:55px}
+  .brand{font-size:21px;letter-spacing:-.8px}
+  .brand svg{width:28px}
+  h1{font-size:28px}
+  #summary{font-size:12px}
+  #summary b{margin:0 5px}
+  .stats .metric{padding:10px 12px}
+  .value{height:27px;margin-top:3px;gap:5px}
+  .value strong{font-size:23px}
+  #spark{width:43%;margin-top:-3px}
+  #spark svg{height:32px}
+  .value>.icon{height:22px;width:22px}
+  .denom{font-size:13px}
+  #meter{gap:1.5px}
+  .metric-label{font-size:12px;gap:2px}
+  .lo{font-size:11px;padding:3px 6px}
+  #felt{min-height:clamp(249px,67vw,338px);border-radius:13px 13px 0 0}
+  .seat{--card:15.8cqw}
+  .house{top:10%}
+  .seat-title{right:calc(100% + 12px);font-size:9px}
+  .score{left:calc(100% + 12px);font-size:13px;min-width:27px;padding:5px}
+  #chips{width:16%;bottom:4%}
+  #mark{width:139%;left:-19.5%;top:29%;height:30%}
+  .felt-label,.reset{top:6px;font-size:11px;padding:4px 7px}
+  .felt-label{left:8px}.reset{right:4px;height:28px}
+  .reset .icon{width:13px}
+  .playback{gap:10px}
+  .controls{gap:5px}
+  .controls .primary{width:33px;height:33px}
+  #progress{font-size:12px}
+  .speed select{min-width:0;padding:6px 14px 6px 7px;font-size:12px}
+  .speed .icon{right:3px}
+  .entry{padding:12px}
+  .entry-bar{display:grid;grid-template-columns:1fr auto auto;gap:7px}
+  .entry .switch{grid-column:1/-1;grid-row:1}
+  .entry .switch button{flex:1;font-size:13px;padding:0 4px}
+  #undo{grid-column:1;margin-left:0;justify-self:start;padding:7px}
+  #finish{grid-column:3}
+  .entry button{font-size:13px}
+  #ranks{gap:6px;margin:8px 0}
+  .note{font-size:12px}
+  .actions,.edge{padding:16px}
+  h2{font-size:17px;gap:3px}
+  .unit,#context,#interval{font-size:12px}
+  #decision{margin:13px 0}
+  .decision{padding:12px;gap:10px}
+  .decision strong{font-size:20px}
+  .decision>span:last-child{font-size:12px}
+  .act-icon{width:37px;height:37px}
+  .act-icon .icon{width:22px}
+  .edge h2{font-size:15px}
+  .edge strong{font-size:17px}
+  .bar-row{gap:9px;min-height:35px}
+  .bar-row .name{width:57px;font-size:14px}
+  .bar-row strong{width:60px;font-size:14px}
+  #strip{gap:6px}
+  footer{flex-wrap:wrap;gap:7px}
+  .body,.modal-head,.modal-foot{padding:16px}
+  .fields label{font-size:13px}
+  .fields select{min-width:150px;padding:8px}
+}
+@media(max-width:370px){
+  nav{gap:5px}
+  nav .outline{font-size:12px;padding:0 7px}
+  .brand{font-size:19px}
+  .heading .switch button{font-size:12px}
+  .decision>span:last-child{white-space:normal;max-width:69px}
+  .fields label{align-items:stretch;flex-direction:column;gap:6px}
+  .playback{gap:6px;padding:8px}
+}
+
+#felt:has(.you .card:nth-child(3)) #chips{display:none}
+.prose h3{scroll-margin-top:20px}
+.hand-cards .score,.hand-cards .seat-title{z-index:1}
+@media(max-width:560px){
+  .seat:has(.card:nth-child(4)) .seat-title{letter-spacing:0;font-size:9px;right:calc(100% + 7px)}
+  .house{top:12%}
+}
+
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div class="brand">
+        <svg viewBox="0 0 44 40" aria-hidden="true"><path fill="currentColor" d="M1 9l10.8 7.1L14 6l8 8.2L30 6l2.2 10.1L43 9l-6.7 20H7.7zM8.5 32h27l-1.1 3H9.6z"/><path fill="#0d1011" d="M22 17l4.2 5.2q1 3.8-3.6 2.3l1.1 2.6h-3.4l1.1-2.6q-4.6 1.5-3.6-2.3z"/><circle cx="22" cy="6" r="2.6" fill="currentColor"/></svg>
+        <span>Casino<span>Royal</span></span>
+      </div>
+      <nav aria-label="Tools">
+        <button data-open="guide" class="quiet" title="How it works"><i data-icon="book"></i><span>How it works</span></button>
+        <button data-open="rules" class="outline"><i data-icon="settings"></i>Table rules</button>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="heading">
+      <div>
+        <h1>Blackjack</h1>
+        <div id="summary"></div>
+      </div>
+      <div class="switch" role="group" aria-label="Input mode">
+        <button id="manual" aria-pressed="false"><i data-icon="keyboard"></i>Manual entry</button>
+        <button id="demo" aria-pressed="true"><i data-icon="film"></i>Demo shoe</button>
+      </div>
+    </div>
+    <section class="stats panel" aria-label="Hi-Lo shoe count">
+      <div class="metric">
+        <div class="metric-label">Running count<button aria-label="About the running count" data-topic="count" class="hint" data-open="guide"><i data-icon="info"></i></button></div>
+        <div class="value"><strong id="running">0</strong><span id="spark"></span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">True count<button aria-label="About the true count" data-topic="count" class="hint" data-open="guide"><i data-icon="info"></i></button></div>
+        <div class="value"><strong id="trueCount">0.00</strong><span class="lo">Hi-Lo</span></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Decks remaining</div>
+        <div class="value"><strong id="decks"></strong><span class="denom" id="totalDecks"></span><i data-icon="layers"></i></div>
+      </div>
+      <div class="metric">
+        <div class="metric-label">Cards seen</div>
+        <div class="value"><strong id="seen">0</strong><span class="denom" id="size"></span><div id="meter"></div></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="game panel" aria-label="Hand and shoe controls">
+        <div id="felt">
+          <div class="felt-noise"></div>
+          <div class="felt-label"><span class="live"></span><span id="handLabel"></span></div>
+          <button class="reset" id="reset" title="Restart demo"><i data-icon="restart"></i><span>Restart</span></button>
+          <div id="mark" aria-hidden="true"></div>
+          <div id="chips" aria-hidden="true"></div>
+          <div class="seat house" id="dealerHand"></div>
+          <div class="seat you" id="playerHand"></div>
+        </div>
+        <div class="playback" id="playback">
+          <div class="controls">
+            <button id="prev" aria-label="Previous hand" title="Previous hand (←)"><i data-icon="prev"></i></button>
+            <button class="primary" id="play" aria-label="Play shoe" title="Play shoe (Space)"><i data-icon="play"></i></button>
+            <button id="next" aria-label="Next hand" title="Next hand (→)"><i data-icon="next"></i></button>
+          </div>
+          <input id="seek" type="range" min="1" step="1" value="1" aria-label="Replay hand">
+          <span id="progress"></span>
+          <label class="speed">
+            <select id="speed" aria-label="Playback speed"><option value=".5">0.5×</option><option selected value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select>
+            <i data-icon="down"></i>
+          </label>
+        </div>
+        <div class="entry" id="entry" hidden>
+          <div class="entry-bar">
+            <div id="targets" class="switch" role="group" aria-label="Where to add a card">
+              <button data-target="player">Player</button><button data-target="dealer">Dealer</button><button data-target="past">Seen earlier</button>
+            </div>
+            <button class="quiet" id="undo" title="Undo last entry (Backspace)"><i data-icon="undo"></i>Undo</button>
+            <button class="primary" id="finish" title="Keep visible cards and clear the table (Enter)">Next hand<i data-icon="arrow"></i></button>
+          </div>
+          <div id="ranks" role="group" aria-label="Enter a card"></div>
+          <div class="note" id="entryHint"></div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <section class="actions panel" aria-labelledby="ev-heading">
+          <div class="row action-title"><h2 id="ev-heading">Action EV<button class="hint" aria-label="About action EV" data-topic="action" data-open="guide"><i data-icon="info"></i></button></h2>
+            <span class="unit">Units per original bet</span>
+          </div>
+          <div id="decision" aria-live="polite"></div>
+          <div id="chart"></div>
+          <p id="context"></p>
+        </section>
+        <section class="edge panel">
+          <div class="row">
+            <h2>Pre-deal edge<button class="hint" aria-label="About the pre-deal estimate" data-topic="predeal" data-open="guide"><i data-icon="info"></i></button><span class="pill">Estimate</span></h2>
+            <strong id="edgeValue"></strong>
+          </div>
+          <div id="interval"></div>
+        </section>
+      </aside>
+    </div>
+    <section class="panel recent" aria-label="Card history">
+      <div class="row"><h2>Recent cards</h2><button class="quiet" id="history" data-open="log">View history<i data-icon="arrow"></i></button></div>
+      <div id="strip"></div>
+    </section>
+    <footer><span><i data-icon="lock"></i>Local session · Clears on reload</span><span>Practice &amp; analysis only</span></footer>
+  </main>
+
+  <dialog id="rules" aria-labelledby="rules-title">
+    <form id="config">
+      <div class="row modal-head"><h2 id="rules-title">Table rules</h2><button type="button" class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+      <div class="body fields">
+        <label>Decks in shoe<select name="decks"><option>1</option><option>2</option><option>4</option><option>6</option><option>8</option></select></label>
+        <label>Dealer on soft 17<select name="h17"><option value="stand">Stand (S17)</option><option value="hit">Hit (H17)</option></select></label>
+        <label>Blackjack pays<select name="payout"><option value="1.5">3:2</option><option value="1.2">6:5</option></select></label>
+        <label>Double down<select name="double"><option value="yes">Any first two cards</option><option value="no">Disabled</option></select></label>
+        <div class="detail">US hole card with peek. No splits, surrender or insurance. Changes apply to both modes. The recorded demo hands stay fixed when you change the playing rules.</div>
+        <div id="warning" hidden>Changing deck count starts new shoes and clears manual entries.</div>
+      </div>
+      <div class="modal-foot"><button type="button" class="close outline">Cancel</button><button type="submit" class="primary" id="apply">Apply rules</button></div>
+    </form>
+  </dialog>
+  <dialog id="guide" aria-labelledby="guide-title">
+    <div class="row modal-head"><h2 id="guide-title">How it works</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body prose">
+      <h3>Explore the demo</h3>
+      <p>Each stop shows an opening hand from a seeded shuffle. Dealer blackjacks are skipped because there is no decision. All previous cards, including dealer holes and extra draws, are revealed between hands. The solver sees only previous cards and the current exposed ranks. Later draws remain unknown.</p>
+      <p>Use ← and → to step, or Space to play. The demo opens partway through a six-deck shoe. Restart returns to the first deal.</p>
+      <h3>Record a hand</h3>
+      <p>Manual entry has its own shoe. Add two player ranks, then the dealer upcard. Select Player for hits or Dealer to replace the upcard. Use Seen earlier for any additional exposed ranks outside the hand, including earlier discards. Leave hidden cards out.</p>
+      <p>Next hand moves the active cards into history. Log any newly revealed hole card or dealer draws under Seen earlier before the next deal. Undo reverses the last edit. Keys A, 2–9, 0 or T, J, Q, K enter ranks. Backspace undoes and Enter advances. Suits are illustrative.</p>
+      <h3 id="help-count">Hi-Lo count</h3>
+      <p>Start at zero. Add 1 for 2–6, zero for 7–9 and −1 for 10, J, Q, K or A. Running count includes all visible ranks. True count divides it by unseen cards / 52, including the unknown hole. The chart uses deal order, with the dealer upcard between the first two player cards.</p>
+      <h3 id="help-action">Choosing an action</h3>
+      <p>Maximize expected net units per original bet using the actual remaining rank counts. The solver enumerates draws without replacement. Against an ace or ten-value upcard it assumes the US dealer has checked and does not have blackjack. The solver averages over every eligible hidden card. The bars share a zero marker and scale within each hand. If every option loses on average, the best action has the smallest expected loss.</p>
+      <p>Hit continues with the better of hit and stand at each draw. Double takes one card and settles at twice the stake. A push pays zero. A natural pays the table rate after a clear peek. No splits, surrender, insurance or side bets. All pairs play as one hand.</p>
+      <h3 id="help-predeal">Pre-deal edge is separate</h3>
+      <p>Estimated player return before seeing either starting hand, using only prior exposures. Each of 250,000 seeded trials deals without replacement and includes dealer naturals. Its fixed strategy estimates choices using starting rank frequencies with replacement. The 95% interval measures Monte Carlo sampling error only. It excludes strategy approximation error.</p>
+      <p>The same count can give different EVs. A favorable hand can occur in a losing shoe. No result guarantees a win. All data stays in this tab until reload.</p>
+    </div>
+  </dialog>
+  <dialog id="log" aria-labelledby="log-title">
+    <div class="row modal-head"><h2 id="log-title">Shoe history</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body"><div id="logSummary" class="detail"></div><div id="logTable"></div></div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <div class="row modal-head"><h2 id="confirm-title">Reset manual shoe?</h2><button class="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body prose"><p>This clears the active hand, earlier cards and count. The demo shoe stays at its current hand.</p></div>
+    <div class="modal-foot"><button class="close outline">Cancel</button><button class="primary" id="clear">Reset shoe</button></div>
+  </dialog>
+  <div id="message" role="status" hidden></div>
+  <script>
+/* CasinoRoyal • blackjack. Classic script, also loadable by Node. No dependencies. */
+(function (root) {
+  'use strict';
+  const ranks = Object.freeze(['A','2','3','4','5','6','7','8','9','10','J','Q','K']);
+  function requireThat(condition, message) {
+    if (!condition) throw new RangeError(message);
+  }
+  function index(card) {
+    const i = ranks.indexOf(String(card).toUpperCase());
+    requireThat(i >= 0, 'Enter A, 2 through 10, J, Q or K.');
+    return i;
+  }
+  function value(card) { return Math.min(index(card) + 1, 10); }
+  function total(low, ace) { return low + (ace && low <= 11 ? 10 : 0); }
+  function hand(cards) {
+    let low = 0, ace = false;
+    for (const c of cards) {
+      const v = value(c);
+      low += v;
+      if (v === 1) ace = true;
+    }
+    const t = total(low, ace);
+    return {total:t, soft:t > low, natural:cards.length === 2 && t === 21, bust:t > 21};
+  }
+  function pack(decks, exposed) {
+    requireThat(Number.isInteger(decks) && decks >= 1 && decks <= 12, 'Choose 1 to 12 decks.');
+    const byRank = ranks.map(() => 4 * decks);
+    let running = 0;
+    for (const c of exposed) {
+      const i = index(c);
+      requireThat(--byRank[i] >= 0, 'All copies of ' + ranks[i] + ' have already been seen.');
+      running += i === 0 || i >= 9 ? -1 : i <= 5 ? 1 : 0;
+    }
+    // Ten-valued ranks merge only after validating the inventory per rank.
+    const freq = [0,...byRank.slice(0,9),byRank.slice(9).reduce((s,x) => s+x, 0)];
+    const remaining = 52*decks - exposed.length;
+    return {freq, remaining, running, decksRemaining:remaining/52,
+      trueCount:remaining ? running*52/remaining : null};
+  }
+  function count({decks=6, seen=[]}={}) {
+    const {running, trueCount, remaining, decksRemaining} = pack(decks, seen);
+    return {running, trueCount, remaining, decksRemaining};
+  }
+  function rng(seed) {
+    requireThat(Number.isInteger(seed), 'The simulation seed must be an integer.');
+    let state = seed >>> 0;
+    return function () {
+      state = (state + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function shoe({decks=6, seed=42}={}) {
+    pack(decks, []);
+    const random = rng(seed);
+    const cards = Array.from({length:52*decks}, (_,i) => ranks[i%13]);
+    for (let i = cards.length-1; i>0; i--) {
+      const j = Math.floor(random()*(i+1));
+      [cards[i],cards[j]] = [cards[j],cards[i]];
+    }
+    return cards;
+  }
+  function checkPayout(payout) {
+    requireThat(Number.isFinite(payout) && payout > 0, 'Choose a positive blackjack payout.');
+  }
+  function settle({player, dealer, payout=1.5, doubled=false}) {
+    checkPayout(payout);
+    const p = hand(player), d = hand(dealer);
+    if (d.natural) return p.natural ? 0 : -1;
+    if (p.natural) return payout;
+    return (doubled ? 2 : 1) * compare(p.total,d.total);
+  }
+  function compare(p,d) {
+    if (p>21) return -1;
+    return d>21 || p>d ? 1 : p===d ? 0 : -1;
+  }
+  function requireReserve(freq, onTable) {
+    // Before the dealer's last draw, player low sum <=21 and dealer low sum <=16
+    // (hitting soft 17 has low sum 7). A combined low sum >=38 guarantees a draw.
+    const sum = freq.reduce((s,n,v) => s+n*v, onTable);
+    requireThat(sum >= 38, 'Too few cards to guarantee a complete hand. Reset the shoe.');
+  }
+  const forbidden = up => up === 1 ? 10 : up === 10 ? 1 : 0;
+  const mustHit = (t,soft,h17) => t < 17 || (t === 17 && soft && h17);
+
+  // Numeric mixed-radix keys for multiplicities of ranks drawn. Nonterminal
+  // states consume at most 37 low points, so these keys cannot carry or collide.
+  const stride = [0,1];
+  for (let v=2; v<=10; v++) stride[v] = stride[v-1]*(Math.floor(37/(v-1))+1);
+
+  function solve({decks=6, seen=[], player=[], dealer, h17=false, payout=1.5, double=true}={}) {
+    requireThat(player.length>=2, 'Enter at least two player cards.');
+    checkPayout(payout);
+    const up = value(dealer);
+    const info = hand(player);
+    const {freq:f, remaining:n} = pack(decks, [...seen,...player,dealer]);
+    const low = info.total - (info.soft ? 10 : 0);
+    const excluded = forbidden(up);
+    const allowed = n - f[excluded];
+    requireThat(allowed > 0, 'No possible hole card after a negative peek. Reset the shoe.');
+    const result = {...info, actions:{}, best:null, ev:0, dealerNatural:f[excluded]/n};
+    if (info.natural || info.bust) {
+      result.ev = info.bust ? -1 : payout;
+      return result;
+    }
+    requireReserve(f, low+up);
+    const playerMemo = new Map(), dealerMemo = new Map();
+
+    // Once the player stands, sample the hole first, then normal dealer draws.
+    // The stake here is always one. Double scales this whole payoff by two.
+    function dealerEV(low, ace, left, code, target) {
+      const t = total(low, ace);
+      if (!mustHit(t,t>low,h17)) return compare(target,t);
+      const key = ((code*32+low)*2+(ace?1:0))*6+(target-16);
+      const cached = dealerMemo.get(key);
+      if (cached !== undefined) return cached;
+      let ev=0;
+      for (let v=1; v<=10; v++) {
+        const copies = f[v];
+        if (!copies) continue;
+        f[v]--;
+        ev += copies*dealerEV(low+v,ace||v===1,left-1,code+stride[v],target);
+        f[v]++;
+      }
+      ev /= left;
+      dealerMemo.set(key,ev);
+      return ev;
+    }
+    function standEV(t,left,eligible,code) {
+      // Player totals below 17 all win only against a dealer bust.
+      const target = Math.max(16,t);
+      let ev=0;
+      for (let v=1; v<=10; v++) {
+        const copies = f[v];
+        if (!copies || v===excluded) continue;
+        f[v]--;
+        ev += copies*dealerEV(up+v,up===1||v===1,left-1,code+stride[v],target);
+        f[v]++;
+      }
+      return ev/eligible;
+    }
+    function play(low,ace,left,eligible,code) {
+      const t = total(low,ace);
+      if (t>21) return {stand:-1,ev:-1};
+      const cached = playerMemo.get(code);
+      if (cached) return cached;
+      const stand = standEV(t,left,eligible,code);
+      let ev=stand, best='stand';
+      const choices = {stand};
+      if (t<21) {
+        let hit=0, forced=0;
+        for (let v=1; v<=10; v++) {
+          const copies=f[v];
+          if (!copies) continue;
+          // The hidden hole is uniform among eligible cards. Marginalize over
+          // its unknown value without giving that information to the player.
+          const canBeHole = v!==excluded ? 1 : 0;
+          const p = copies*(1-canBeHole/eligible)/(left-1);
+          if (!p) continue;
+          f[v]--;
+          const child = play(low+v,ace||v===1,left-1,eligible-canBeHole,code+stride[v]);
+          f[v]++;
+          hit += p*child.ev;
+          forced += p*child.stand;
+        }
+        choices.hit=hit;
+        if (hit>ev+1e-13) { ev=hit; best='hit'; }
+        if (code===0 && player.length===2 && double) {
+          choices.double=2*forced;
+          if (choices.double>ev+1e-13) { ev=choices.double; best='double'; }
+        }
+      }
+      if (code===0) Object.assign(result,{actions:choices,ev,best});
+      const answer = {stand,ev};
+      playerMemo.set(code,answer);
+      return answer;
+    }
+    play(low,info.soft,n,allowed,0);
+    return result;
+  }
+
+  // A fixed decision table for the separate pre-deal experiment. Optimize at
+  // the starting frequencies with replacement, including negative-peek holes.
+  // Actual simulated rounds below deal without replacement and do include naturals.
+  const STAND=0, HIT=1, DOUBLE=2;
+  function policy(freq, n, h17, double) {
+    const table = new Uint8Array(11*2*44);
+    for (let up=1; up<=10; up++) {
+      const excluded=forbidden(up), eligible=n-freq[excluded];
+      if (!freq[up] || !eligible) continue;
+      const stand = new Float64Array(22);
+      for (let target=4; target<=21; target++) {
+        const memo = [];
+        function dealerValue(low,ace) {
+          const t=total(low,ace);
+          if (!mustHit(t,t>low,h17)) return compare(target,t);
+          const key = t + (t>low ? 22 : 0);
+          if (memo[key] !== undefined) return memo[key];
+          let sum=0;
+          for (let v=1; v<=10; v++) {
+            if (freq[v]) sum+=freq[v]*dealerValue(low+v,ace||v===1);
+          }
+          return memo[key]=sum/n;
+        }
+        for (let v=1; v<=10; v++) {
+          if (v!==excluded && freq[v]) {
+            stand[target]+=freq[v]*dealerValue(up+v,up===1||v===1)/eligible;
+          }
+        }
+      }
+      const memo = [];
+      function playerValue(low,ace) {
+        const t=total(low,ace);
+        if (t>21) return -1;
+        if (t===21) return stand[21];
+        const key=t + (t>low ? 22 : 0);
+        if (memo[key] !== undefined) return memo[key];
+        let hit=0,forced=0;
+        for (let v=1; v<=10; v++) {
+          if (!freq[v]) continue;
+          const next=total(low+v,ace||v===1);
+          hit += freq[v]*playerValue(low+v,ace||v===1)/n;
+          forced += freq[v]*(next>21 ? -1 : stand[next])/n;
+        }
+        const action=hit>stand[t] ? HIT : STAND;
+        const best=Math.max(hit,stand[t]);
+        table[up*88+key] = action;
+        table[up*88+44+key] = double && 2*forced>best ? DOUBLE : action;
+        return memo[key]=best;
+      }
+      for (let low=4; low<=20; low++) playerValue(low,false);
+      for (let low=2; low<=10; low++) playerValue(low,true);
+    }
+    return table;
+  }
+
+  function predeal({decks=6, seen=[], h17=false, payout=1.5, double=true, seed=42, trials=100000}={}) {
+    requireThat(Number.isInteger(trials) && trials>=2, 'Set at least two simulation trials.');
+    checkPayout(payout);
+    const {freq,remaining:n}=pack(decks,seen);
+    requireReserve(freq,0);
+    const random=rng(seed);
+    const table=policy(freq,n,h17,double);
+    let left, sum=0, sumSquares=0;
+    function draw() {
+      let k=Math.floor(random()*left--);
+      let v=1;
+      while (k>=freq[v]) k-=freq[v++];
+      freq[v]--;
+      return v;
+    }
+    function round() {
+      const first=draw(), up=draw(), second=draw(), hole=draw();
+      let low=first+second, ace=first===1||second===1;
+      let dLow=up+hole, dAce=up===1||hole===1;
+      let t=total(low,ace), d=total(dLow,dAce);
+      if (d===21) return t===21 ? 0 : -1;
+      if (t===21) return payout;
+      let firstChoice=44, stake=1;
+      while (t<21) {
+        const action=table[up*88+firstChoice+t+(t>low ? 22 : 0)];
+        if (action===STAND) break;
+        const v=draw();
+        low+=v; ace=ace||v===1; t=total(low,ace);
+        firstChoice=0;
+        if (action===DOUBLE) { stake=2; break; }
+      }
+      if (t>21) return -stake;
+      while (mustHit(d,d>dLow,h17)) {
+        const v=draw();
+        dLow+=v; dAce=dAce||v===1; d=total(dLow,dAce);
+      }
+      return stake*compare(t,d);
+    }
+    const initial=freq.slice();
+    for (let i=0; i<trials; i++) {
+      left=n;
+      const payoff=round();
+      sum+=payoff; sumSquares+=payoff*payoff;
+      for (let v=1; v<=10; v++) freq[v]=initial[v];
+    }
+    const ev=sum/trials;
+    const se=Math.sqrt(Math.max(0,sumSquares-sum*ev)/(trials*(trials-1)));
+    return {ev,se,lo:ev-1.96*se,hi:ev+1.96*se,trials,seed};
+  }
+  const api=Object.freeze({ranks, hand, count, settle, shoe, solve, predeal});
+  root.BJ=api;
+  if (typeof module!=='undefined' && module.exports) module.exports=api;
+})(globalThis);
+
+</script>
+  <script>
+/* Observable card state. A snapshot contains past exposures and the active
+ * hand only. No hole card or later draw is passed to the decision engine. */
+(() => {
+  'use strict';
+  const { BJ } = globalThis;
+  const fresh = () => ({ past: [], player: [], dealer: null, hand: 1, target: 'player' });
+  const active = state => {
+    const cards = state.player.slice();
+    if (state.dealer) cards.splice(Math.min(cards.length, 1), 0, state.dealer);
+    return cards;
+  };
+  const visible = state => [...state.past, ...active(state)];
+  const ranks = list => list.map(card => card.rank);
+  const inputs = (state, rules) => ({
+    ...rules, seen: ranks(state.past), player: ranks(state.player), dealer: state.dealer?.rank
+  });
+  function tag(rank) {
+    if (['A','10','J','Q','K'].includes(rank)) return -1;
+    return Number(rank) < 7 ? 1 : 0;
+  }
+  // Suits are assigned for display only. Reserve no rank for a hidden hole.
+  function decorator() {
+    const times = {};
+    return rank => {
+      const n = times[rank] || 0;
+      times[rank] = n + 1;
+      return { rank, suit: [3,1,2,0][(BJ.ranks.indexOf(rank) + 3 * n) % 4] };
+    };
+  }
+  function add(state, rank, decks) {
+    if (!BJ.ranks.includes(rank)) throw new RangeError('Choose a valid card rank.');
+    const target = state.target;
+    // A dealer change replaces the upcard, it never counts two upcards.
+    const cards = visible(target === 'dealer' ? { ...state, dealer: null } : state);
+    const same = cards.filter(c => c.rank === rank);
+    if (same.length >= 4 * decks) throw new RangeError('All ' + rank + ' cards are already visible.');
+    if (target === 'player' && state.player.length >= 2 && BJ.hand(ranks(state.player)).total >= 21)
+      throw new RangeError('Hand complete. Choose Next hand to keep the exposed cards.');
+    const weight = s => same.filter(c => c.suit === s).length;
+    const suit = [0,1,2,3].map(s => (s + BJ.ranks.indexOf(rank)) % 4).sort((a,b) => weight(a) - weight(b))[0];
+    const card = { rank, suit };
+    if (target === 'past') return { ...state, past: [...state.past, card] };
+    if (target === 'dealer') return { ...state, dealer: card, target: 'player' };
+    return { ...state, player: [...state.player, card],
+             target: state.player.length >= 1 && !state.dealer ? 'dealer' : 'player' };
+  }
+  function advance(state) {
+    return { ...fresh(), past: visible(state), hand: state.hand + 1 };
+  }
+  function replay(decks, seed) {
+    const deck = BJ.shoe({decks,seed}).map(decorator());
+    const frames = [];
+    // One practice snapshot per opening decision. Complete each example
+    // under a simple draw-to-17 policy, then expose every card for review.
+    let at = 0;
+    const value = cards => BJ.hand(ranks(cards));
+    while (at < deck.length * 0.78 && at + 12 <= deck.length) {
+      const past = deck.slice(0, at);
+      const player = [deck[at++]];
+      const dealer = [deck[at++]];
+      player.push(deck[at++]);
+      dealer.push(deck[at++]);
+      if (value(dealer).natural) continue; // no decision after a positive peek
+      frames.push({ past, player: player.slice(), dealer: dealer[0], hand: frames.length + 1 });
+      if (value(player).natural) continue;
+      while (value(player).total < 17 && at < deck.length) player.push(deck[at++]);
+      if (value(player).bust) continue;
+      while (value(dealer).total < 17 && at < deck.length) dealer.push(deck[at++]);
+    }
+    return frames;
+  }
+  globalThis.Table = {fresh, active, visible, ranks, inputs, tag, add, advance, replay};
+})();
+
+</script>
+  <script>
+/* Inline vector art. No fonts, images, or scripts fetched at runtime. */
+(() => {
+  const glyphs = {
+    book: '<path d="M12 6C9 3 4 4 2 4v15q7-1 10 2 3-3 10-2V4c-2 0-7-1-10 2v15"/>',
+    settings: '<path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h5m5 0h8"/><circle cx="8.5" cy="6" r="2.3"/><circle cx="15.5" cy="12" r="2.3"/><circle cx="10.5" cy="18" r="2.3"/>',
+    keyboard: '<rect x="1.5" y="5" width="21" height="14" rx="3"/><path d="M5 9h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M5 12.5h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1m3.4 0h.1M8 16h8"/>',
+    film: '<rect x="2" y="4" width="20" height="16" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3h.01"/>',
+    layers: '<path d="M2 8l10-5 10 5-10 5zm0 4 10 5 10-5M2 16l10 5 10-5"/>',
+    undo:'<path d="M3 10h12a6 6 0 0 1 0 12h-4M3 10l6-6m-6 6 6 6"/>',
+    restart:'<path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/>',
+    prev:'<path d="M18 5v14L7 12z" fill="currentColor"/><path d="M5 5v14" stroke-width="2.5"/>',
+    next:'<path d="M6 5v14l11-7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.5"/>',
+    play:'<path d="M7 4.5v15L20 12z" fill="currentColor"/>',
+    pause:'<path d="M8 6v12m8-12v12" stroke-width="4"/>',
+    down:'<path d="M6 9l6 6 6-6"/>', arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    x:'<path d="M6 6l12 12M6 18 18 6"/>',
+    lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    double:'<rect x="9" y="5" width="11" height="16" rx="2" transform="rotate(10 14 13)"/><path d="M9 3l-5 1a2 2 0 0 0-2 2l2.5 13 2 .5M12 13h5M14.5 10.5v5"/>',
+    hit:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12h6m-3-3v6"/>',
+    stand:'<path d="M5.5 13V6a1.6 1.6 0 0 1 3.2 0v5-7a1.65 1.65 0 0 1 3.3 0v7-6a1.65 1.65 0 0 1 3.3 0v6-4a1.65 1.65 0 0 1 3.3 0v8q0 7-7 7-3 0-5-3l-4-6a1.7 1.7 0 0 1 3-1l2 2"/>',
+    check:'<path d="M5 12l5 5L20 7"/>',
+    cards:'<rect x="9" y="5" width="11" height="16" rx="2" transform="rotate(10 14 13)"/><path d="M9 3l-5 1a2 2 0 0 0-2 2l2.5 13 2 .5"/>'
+  };
+  const icon = name => '<svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+glyphs[name]+'</svg>';
+  const paths = [
+    'M0 9Q-3 6-8 1C-15-6-5-14 0-7C5-14 15-6 8 1Z',
+    'M0-11 8.5 0 0 11 -8.5 0Z',
+    'M0-11C-3-7-10-3-10 2C-10 7-5 9-1 5Q-1 8-4 10H4Q1 8 1 5C5 9 10 7 10 2C10-3 3-7 0-11Z',
+    'M-3-1C-11-11 11-14 3-1C14-6 12 13 1 5L4 10H-4L-1 5C-12 13-14-6-3-1Z'
+  ];
+  const symbols = ['♥','♦','♠','♣'];
+  const suitName = ['hearts','diamonds','spades','clubs'];
+  const pip = (s,x,y,z=1,flip=false) => '<path transform="translate('+x+' '+y+') scale('+z+') rotate('+(flip?180:0)+')" d="'+paths[s]+'"/>';
+  const spots = {
+    2:[[50,29],[50,111]], 3:[[50,29],[50,70],[50,111]],
+    4:[[33,30],[67,30],[33,110],[67,110]],
+    6:[[33,27],[67,27],[33,70],[67,70],[33,113],[67,113]],
+    9:[[33,23],[67,23],[33,54],[67,54],[33,86],[67,86],[33,117],[67,117],[50,70]]
+  };
+  spots[5]=[...spots[4],[50,70]];
+  spots[7]=[...spots[6],[50,48]];
+  spots[8]=[...spots[7],[50,92]];
+  spots[10]=[...spots[9].slice(0,8),[50,38],[50,102]];
+  const rotate = s => '<g transform="rotate(180 50 70)">'+s+'</g>';
+  function court(rank,suit) {
+    let half='<path fill="#bd3833" d="M24 70V20H76V70Z"/><path fill="#172845" d="M24 70V48L76 70Z"/><path fill="#ead291" d="M45 58L33 52 37 31H61L68 59 52 65Z"/><path fill="#fff0cd" stroke="#162740" d="M43 35V48L40 51H44V57Q49 60 57 54L58 36Z"/><path stroke="#162740" fill="none" d="M44 43H49L47 45M44 54H48M54 37V52L64 56M56 36L58 50 63 52"/><path fill="#f1c86a" stroke="#172845" stroke-width="1.3" d="'+(rank==='J'?'M35 32Q46 14 65 29L60 39H39Z':'M37 26L45 32 50 23 56 32 63 26 60 39H40Z')+'"/><path fill="#162740" d="M49 30h3v5h-3Z"/><path stroke="#efd988" stroke-width="3" d="M25 61L49 70M48 61L74 69"/><circle fill="#fff9e7" cx="32" cy="43" r="7"/>'+pip(suit,32,43,.52);
+    if (rank==='Q') {
+      half=half.replaceAll('#172845','#28604e').replaceAll('#bd3833','#b12248')
+        + '<path fill="#d59139" stroke="#172845" stroke-width=".9" d="M54 37Q66 42 60 53Q57 58 67 60Q54 65 54 53Z"/><circle cx="51" cy="32" r="3.2" fill="#ca2b38"/><circle cx="67" cy="51" r="3" fill="#fff5cd"/>';
+    }
+    return '<rect x="23" y="19" width="54" height="102" stroke="#182337" stroke-width="2" fill="none"/>'+half+rotate(half);
+  }
+  function card({rank:r,suit:s}) {
+    const color=s<2?'#c42635':'#17191f';
+    const corner='<text x="12.5" y="24" text-anchor="middle" font-family="Arial,sans-serif" font-weight="600" font-size="24" '+(r==='10'?'textLength="20" lengthAdjust="spacingAndGlyphs"':'')+'>'+r+'</text>'+pip(s,12.5,35,.66);
+    const body = r==='A'?pip(s,50,70,2.35):spots[r]?spots[r].map(([x,y])=>pip(s,x,y,Number(r)>8 ? .81 : .96,y>70)).join(''):court(r,s);
+    return '<svg class="card" role="img" aria-label="'+r+' of '+suitName[s]+'" viewBox="0 0 100 140" fill="'+color+'">'+corner+rotate(corner)+body+'</svg>';
+  }
+  const crown='<path d="M-14-7L-7-2 -6-8 0-3 6-8 7-2 14-7 10 6H-10ZM-9 8H9V10H-9Z"/><circle cy="-9" r="1.7"/>';
+  function back() {
+    return `<svg class="card back" role="img" aria-label="Hidden hole card" viewBox="0 0 100 140">
+    <defs>
+    <pattern id="lattice" width="10" height="12" patternUnits="userSpaceOnUse">
+      <path d="M5 0L10 6 5 12 0 6Z" fill="none" stroke="#bbcea9" stroke-width=".65"/><circle cx="5" cy="6" r="1" fill="#afa77d"/>
+    </pattern></defs>
+    <rect x="5" y="5" width="90" height="130" rx="4" fill="#112c3a"/>
+    <g stroke="#e0c888" fill="none"><rect x="8" y="8" width="84" height="124" rx="3" stroke-width="1.2"/><rect x="11" y="11" width="78" height="118" rx="2" fill="url(#lattice)"/>
+    <path d="M12 48Q42 48 50 12Q58 48 88 48Q64 70 88 92Q58 92 50 128Q42 92 12 92Q36 70 12 48Z" stroke-width="1.6"/>
+    <g transform="translate(50 70)">
+      ${Array.from({length:14},(_,i)=>'<ellipse rx="18" ry="35" transform="rotate('+i*180/14+')" stroke-width=".7"/>').join('')}
+      <circle r="22" fill="#112c3a"/><circle r="19" stroke-dasharray="2 1"/>
+      <g fill="#f0d694" stroke="none">${crown}</g>
+    </g></g></svg>`;
+  }
+  function chip(x,y,color,edge,n,angle) {
+    const steps=Array.from({length:n},(_,i)=>'<g transform="translate(0 '+(-5*i)+')"><ellipse cy="5" rx="37" ry="30" fill="'+edge+'" stroke="#101515"/><ellipse cy="4.4" rx="36.7" ry="29.8" fill="none" stroke="#e9dfbf" stroke-width="2.5" stroke-dasharray="10 16" stroke-dashoffset="'+(i*4)+'"/></g>').join('');
+    return `<g transform="translate(${x} ${y})">${steps}
+      <g transform="translate(0 ${-5*(n-1)}) scale(1 .82) rotate(${angle})">
+        <circle r="37" fill="${color}" stroke="#0006" stroke-width="1.8"/>
+        <circle r="32.8" fill="none" stroke="#f5ebd2" stroke-width="8.5" stroke-dasharray="11 14.76"/>
+        <circle r="27.5" fill="none" stroke="#f4d088" stroke-width=".9"/>
+        <circle r="24.3" fill="none" stroke="#efdcb6" stroke-width="2.5" stroke-dasharray="2 4.36"/>
+        <circle r="21" fill="${edge}" stroke="#d8b978" stroke-width=".9"/>
+        <g fill="#f9dea4">${crown}</g>
+      </g></g>`;
+  }
+  const chips = '<svg viewBox="0 0 180 140">'+chip(58,74,'#ac3138','#74212a',8,-13)+chip(111,92,'#182733','#101922',5,12)+chip(54,99,'#182733','#101922',1,-24)+'</svg>';
+  function mark(payout) {
+    return `<svg viewBox="0 0 800 150" preserveAspectRatio="none">
+    <defs><path d="M-10 35Q400 196 810 35" id="arc"/></defs>
+    <g fill="none" stroke="currentColor">
+      <path d="M-10 8Q400 169 810 8" opacity=".4"/>
+      <path d="M-10 14Q400 175 810 14" stroke-width="1.7"/>
+      <path d="M-10 44Q400 205 810 44" stroke-width="1.4"/>
+      <path d="M-10 50Q400 211 810 50" opacity=".4"/>
+    </g>
+    <text font-family="Georgia,serif" font-weight="bold" font-size="17" letter-spacing="3.5" fill="currentColor">
+    <textPath href="#arc" startOffset="50%" text-anchor="middle">BLACKJACK PAYS ${payout}</textPath></text>
+    <path fill="currentColor" d="M250 93l5 7-7 5-5-7zM550 93l-5 7 7 5 5-7z"/>
+    </svg>`;
+  }
+  globalThis.Art = {icon, card, back, symbols, chips, mark};
+})();
+
+</script>
+  <script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const all = selector => [...document.querySelectorAll(selector)];
+  const {icon, card, back, symbols} = Art;
+  const {visible, ranks, inputs, tag} = Table;
+  const names = {hit:'Hit',stand:'Stand',double:'Double down'};
+  const trials = 250000;
+  const demoSeed = 605;
+  let rules = {decks:6,h17:false,payout:1.5,double:true};
+  let frames = Table.replay(rules.decks,demoSeed);
+  let index = Math.min(13,frames.length-1);
+  let manual = Table.fresh(), mode = 'demo', undo = [];
+  let playTimer, messageTimer, simTimer, simKey = '';
+  const cache = new Map();
+  const state = () => mode==='demo' ? frames[index] : manual;
+  const pressed = (el,value) => el.setAttribute('aria-pressed',String(value));
+  const money = () => rules.payout===1.5 ? '3:2' : '6:5';
+  const signed = (v,d=0) => {
+    if (v==null) return '—';
+    const s=Math.abs(v).toFixed(d);
+    return (Number(s) ? (v>0?'+':'−'):'')+s;
+  };
+  const tint = v => v>0?'pos':v<0?'neg':'';
+  const pct = v => signed(v*100,2)+'%';
+  const write = (id,s,cls='') => {$(id).textContent=s; $(id).className=cls;};
+  function toast(text) {
+    clearTimeout(messageTimer);
+    $('message').textContent=text;
+    $('message').hidden=false;
+    messageTimer=setTimeout(()=>{ $('message').hidden=true; },3200);
+  }
+  function spark(cards,rc) {
+    let y=0;
+    const values=[0,...cards.map(c=>y+=tag(c.rank))];
+    const lo=Math.min(-1,...values), hi=Math.max(1,...values);
+    const line=values.map((v,i)=>((i*116)/(values.length-1||1)).toFixed(1)+','+(39-35*(v-lo)/(hi-lo)).toFixed(1));
+    if (line.length===1) line.push('116,21.5');
+    const color=rc<0?'#f4827d':'#5ddaa9';
+    return `<svg viewBox="-2 0 124 44" role="img" aria-label="Running count from zero to ${rc}" preserveAspectRatio="none">
+      <defs><linearGradient id="fade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="${color}" stop-opacity=".25"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+      <polygon points="0,44 ${line.join(' ')} 116,44" fill="url(#fade)"/>
+      <polyline points="${line.join(' ')}" fill="none" stroke="${color}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="116" cy="${line.at(-1).split(',')[1]}" r="2.75" fill="${color}"/></svg>`;
+  }
+  function counts(cards) {
+    const decks=rules.decks;
+    const c=BJ.count({decks,seen:ranks(cards)});
+    write('running',signed(c.running),tint(c.running));
+    write('trueCount',signed(c.trueCount,2),tint(c.trueCount));
+    $('spark').innerHTML=spark(cards,c.running);
+    $('decks').textContent=c.decksRemaining.toFixed(2);
+    $('totalDecks').textContent='/ '+decks;
+    $('seen').textContent=cards.length;
+    $('size').textContent='/ '+(decks*52);
+    $('meter').innerHTML=Array.from({length:14},(_,i)=>'<i class="'+(i<Math.round(14*cards.length/(52*decks))?'on':'')+'"></i>').join('');
+  }
+  function seat(id,title,cards,score,isDealer) {
+    const node=$(id), interactive=mode==='manual';
+    const selected=interactive && manual.target===(isDealer?'dealer':'player');
+    node.classList.toggle('selected',selected);
+    if (interactive) {
+      node.setAttribute('role','button');
+      node.setAttribute('aria-label','Select '+title+' cards. '+(ranks(cards).join(', ')||'Empty'));
+      node.tabIndex=0;
+    } else {
+      node.removeAttribute('role');
+      node.removeAttribute('aria-label');
+      node.removeAttribute('tabindex');
+    }
+    const n=Math.max(cards.length,2);
+    const gap=n===2?(isDealer ? .88 : .83):Math.min(.69,2.45/(n-1));
+    const markup=cards.map((c,i)=>{
+      const offset=(i-(n-1)/2);
+      const rotation=isDealer?0:offset*11/(n-1);
+      const lift=isDealer?0:Math.abs(offset)*5/(n-1);
+      return card(c).replace('class="card"','class="card" style="--angle:'+rotation+'deg;--lift:'+lift+'%"');
+    });
+    const ghost='<span class="ghost">+</span>';
+    if (isDealer) {
+      if (!cards.length) markup.push(ghost);
+      markup.push(back());
+    } else while (markup.length<2) markup.push(ghost);
+    node.innerHTML='<div class="hand-cards" style="--space:calc(var(--card) * '+gap+')">'+
+      markup.join('')+'<span class="seat-title">'+title+'</span><span class="score">'+score+'</span></div>';
+  }
+  function renderTable(s) {
+    $('handLabel').textContent='Hand '+String(s.hand).padStart(2,'0');
+    $('reset').innerHTML=icon('restart')+'<span>'+(mode==='demo'?'Restart':'Reset shoe')+'</span>';
+    $('reset').title=mode==='demo'?'Restart demo':'Reset manual shoe';
+    const h=BJ.hand(ranks(s.player));
+    seat('dealerHand','Dealer',s.dealer?[s.dealer]:[],s.dealer?.rank||'–',true);
+    seat('playerHand','Player',s.player,h.natural?'BJ':s.player.length?h.total:'–',false);
+  }
+  function renderEV(s) {
+    const decision=$('decision'),chart=$('chart'),context=$('context');
+    const simple=(label,title,description,note)=>{
+      decision.innerHTML='<div class="decision neutral"><span class="act-icon">'+icon('cards')+'</span><div><small>'+label+'</small><strong>'+title+'</strong></div></div>';
+      chart.innerHTML='<div class="empty-chart">'+description+'</div>';
+      context.textContent=note;
+    };
+    if (!s.dealer || s.player.length<2) {
+      const need=s.player.length<2?(s.player.length?'One more player card':'Two player cards'):'Dealer upcard';
+      simple('Waiting for a hand',need,'Enter your cards and the dealer’s upcard to compare the expected net return of each available action.','US peek assumed against an ace or ten. No splits, surrender or insurance.');
+      return;
+    }
+    let result;
+    try { result=BJ.solve(inputs(s,rules)); }
+    catch (e) {simple('Decision unavailable','Check the shoe',e.message,'Counts still include every entered rank.');return;}
+    const vs=s.dealer.rank, peek=['A','10','J','Q','K'].includes(vs);
+    const condition=peek?'Assumes the dealer checked and has no blackjack.':'Draws use the remaining ranks without replacement.';
+    if (result.best===null) {
+      simple('Hand complete',result.natural?'Blackjack':'Bust','<b>'+signed(result.ev,3)+' units</b> · '+(result.natural?'A two-card natural pays '+money()+'.':'The player total exceeds 21.'),condition);
+      return;
+    }
+    const sorted=Object.entries(result.actions).sort((a,b)=>b[1]-a[1]);
+    const label=(result.soft?'Soft ':'Hard ')+result.total+' vs '+vs;
+    const best=result.best;
+    const tied=sorted.filter(([,v])=>Math.abs(v-result.ev)<1e-12);
+    const title=tied.length>1?tied.map(([a])=>names[a]).join(' / '):names[best];
+    decision.innerHTML=`<div class="decision"><span class="act-icon">${icon(best)}</span><div><small>${sorted.length===1?'Only action':tied.length>1?'Equal EV':'Best action'}</small><strong>${title}</strong></div><span>${label}</span></div>`;
+    const positive=Math.max(0,...Object.values(result.actions));
+    const negative=-Math.min(0,...Object.values(result.actions));
+    const span=(positive+negative)||1;
+    const zero=negative/span*100;
+    chart.innerHTML=sorted.map(([a,v])=>{
+      const x=100*v/span;
+      const win=tied.some(([k])=>k===a);
+      return `<div class="bar-row ${win?'top-action':''}"><span class="name">${a==='double'?'Double':names[a]}</span>
+        <span class="axis" style="--zero:${zero}%"><i class="${v<0?'loss ':''}${win?'best':''}" style="left:${Math.min(zero,zero+x)}%;width:${Math.abs(x)}%"></i></span>
+        <strong class="${v<0?'neg':win?'pos':''}">${signed(v,3)}</strong></div>`;
+    }).join('');
+    const extra=s.player.length>2?'Double only on the first two cards.':!rules.double?'Doubling is off.':'Double takes one card at 2× stake.';
+    context.textContent=condition+' '+(result.total===21?'Non-natural 21 stands.':extra)+' No splits or surrender.';
+  }
+  function simulate(s) {
+    // A separate experiment uses only exposures from BEFORE this hand.
+    // Debounce replay scrubbing. Never leave a stale estimate on screen.
+    const config={...rules,seen:ranks(s.past),trials,seed:42};
+    const key=JSON.stringify(config);
+    if (simKey===key) return;
+    simKey=key;
+    clearTimeout(simTimer);
+    function display(out) {
+      write('edgeValue',pct(out.ev));
+      $('interval').textContent='95% CI '+pct(out.lo)+' to '+pct(out.hi)+'  ·  250k hands · Fixed strategy';
+    }
+    if (cache.has(key)) return display(cache.get(key));
+    write('edgeValue','…');
+    $('interval').textContent='Simulating 250,000 hands before this deal…';
+    simTimer=setTimeout(()=>{
+      try {
+        const out=BJ.predeal(config);
+        if (cache.size>=100) cache.delete(cache.keys().next().value);
+        cache.set(key,out);
+        display(out);
+      } catch (e) {
+        write('edgeValue','—');
+        $('interval').textContent=e.message;
+      }
+    },125);
+  }
+  function recent() {
+    const s=state(),cards=visible(s);
+    const limit=Math.max(4,Math.floor(($('strip').clientWidth+8)/57));
+    const from=Math.max(0,cards.length-limit);
+    $('strip').innerHTML=cards.slice(from).map(({rank,suit},i)=>
+      `<div class="mini${from+i>=s.past.length?' current':''}" title="Card ${from+i+1} · Hi-Lo ${signed(tag(rank))}">${rank}<span class="${suit<2?'red':''}">${symbols[suit]}</span></div>`
+    ).join('') || '<span class="note">No cards recorded yet.</span>';
+    $('history').disabled=!cards.length;
+  }
+  function history() {
+    const s=state(),cards=visible(s);
+    let running=0;
+    const rows=cards.map(({rank,suit},i)=>{
+      const v=tag(rank);
+      running+=v;
+      const source=i<s.past.length?'Earlier':cards[i]===s.dealer?'Dealer':'Player';
+      return `<tr><td>${i+1}</td><td>${source}</td><td>${rank} <span class="${suit<2?'red':''}">${symbols[suit]}</span></td><td class="${tint(v)}">${signed(v)}</td><td>${signed(running)}</td></tr>`;
+    });
+    $('logSummary').textContent=cards.length+' visible cards · Newest first · Suits are illustrative';
+    $('logTable').innerHTML='<table><thead><tr><th>#</th><th>Source</th><th>Card</th><th>Hi-Lo</th><th>Count</th></tr></thead><tbody>'+rows.reverse().join('')+'</tbody></table>';
+  }
+  function entry() {
+    all('[data-target]').forEach(el=>pressed(el,el.dataset.target===manual.target));
+    $('undo').disabled=!undo.length;
+    $('finish').disabled=!Table.active(manual).length;
+    const completed=BJ.hand(ranks(manual.player)).total>=21;
+    const help={
+      player:completed?'Hand complete. Choose Next hand to keep all visible cards in the count.':manual.player.length<2?'Enter two player ranks, then the dealer upcard. Use 0 for 10.':'Enter the next hit, or choose Next hand to keep all visible ranks.',
+      dealer:manual.dealer?'Enter a rank to replace the upcard. The hidden card is never counted.':'Choose the dealer’s upcard. Only enter visible cards.',
+      past:'Add prior exposures to the shoe, outside the current hand.'
+    };
+    $('entryHint').textContent=help[manual.target];
+    const inventory=ranks(visible(manual));
+    all('[data-rank]').forEach(el=>{
+      const r=el.dataset.rank;
+      const used=inventory.filter(v=>v===r).length;
+      const replace=manual.target==='dealer' && manual.dealer?.rank===r;
+      el.disabled=(used===4*rules.decks && !replace) || (completed && manual.target==='player');
+      el.title=r+' · '+(4*rules.decks-used)+' remaining';
+    });
+  }
+  function render() {
+    const s=state(), demo=mode==='demo';
+    pressed($('manual'),!demo);pressed($('demo'),demo);
+    $('playback').hidden=!demo;
+    $('entry').hidden=demo;
+    if (demo) {
+      $('prev').disabled=index===0;
+      $('next').disabled=index===frames.length-1;
+      $('seek').max=frames.length;
+      $('seek').value=index+1;
+      $('seek').style.setProperty('--progress',100*index/(frames.length-1||1)+'%');
+      $('progress').innerHTML='<b>'+(index+1)+'</b> / '+frames.length;
+    } else entry();
+    counts(visible(s));renderTable(s);renderEV(s);simulate(s);recent();
+  }
+  function describeRules() {
+    const n=rules.decks;
+    $('summary').innerHTML=[n+(n===1?' deck':' decks'),(rules.h17?'Hit':'Stand')+' on soft 17','Blackjack pays '+money(),'US peek'].join('<b>·</b>');
+    $('mark').innerHTML=Art.mark(money().replace(':',' TO '));
+  }
+  function stop() {
+    clearInterval(playTimer);playTimer=null;
+    $('play').innerHTML=icon('play');
+    $('play').setAttribute('aria-label','Play shoe');$('play').title='Play shoe (Space)';
+  }
+  function go(i) {
+    index=Math.max(0,Math.min(i,frames.length-1));
+    if (index===frames.length-1) stop();
+    render();
+  }
+  function play() {
+    if (playTimer) return stop();
+    if (index===frames.length-1) go(0);
+    $('play').innerHTML=icon('pause');
+    $('play').setAttribute('aria-label','Pause shoe');$('play').title='Pause shoe (Space)';
+    playTimer=setInterval(()=>go(index+1),3000/Number($('speed').value));
+  }
+  function target(t) {
+    if (mode==='manual') {manual={...manual,target:t};renderTable(manual);entry();}
+  }
+  function edit(fn) {
+    try {
+      const next=fn(manual);
+      undo.push(manual);
+      manual=next;
+      render();
+    } catch (e) {toast(e.message);}
+  }
+  function open(id, topic) {
+    stop();
+    if (id==='rules') {
+      const f=$('config').elements;
+      f.decks.value=rules.decks;
+      f.h17.value=rules.h17?'hit':'stand';
+      f.payout.value=rules.payout;
+      f.double.value=rules.double?'yes':'no';
+      deckChange();
+    }
+    if (id==='log') history();
+    $(id).showModal();
+    $(id).querySelector('.body').scrollTop=0;
+    if (topic) $('help-'+topic).scrollIntoView({block:'start'});
+  }
+  function deckChange() {
+    const change=Number($('config').elements.decks.value)!==rules.decks;
+    $('warning').hidden=!change;
+    $('apply').textContent=change?'Start new shoes':'Apply rules';
+  }
+  all('i[data-icon]').forEach(i=>{i.outerHTML=icon(i.dataset.icon);});
+  $('chips').innerHTML=Art.chips;
+  all('[data-open]').forEach(b=>b.onclick=()=>open(b.dataset.open,b.dataset.topic));
+  all('.close').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+  all('dialog').forEach(d=>d.addEventListener('click',e=>{
+    const box=d.getBoundingClientRect();
+    if (e.target===d && (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)) d.close();
+  }));
+  $('config').elements.decks.onchange=deckChange;
+  $('config').onsubmit=e=>{
+    e.preventDefault();
+    const f=e.currentTarget.elements, decks=Number(f.decks.value);
+    if (decks!==rules.decks) {
+      manual=Table.fresh();undo=[];
+      frames=Table.replay(decks,demoSeed);index=0;
+    }
+    rules={decks,h17:f.h17.value==='hit',payout:Number(f.payout.value),double:f.double.value==='yes'};
+    $('rules').close();describeRules();render();
+  };
+  for (const m of ['manual','demo']) $(m).onclick=()=>{stop();mode=m;render();};
+  $('play').onclick=play;
+  $('speed').onchange=()=>{if (playTimer) {stop();play();}};
+  $('seek').oninput=e=>{stop();go(Number(e.target.value)-1);};
+  $('prev').onclick=()=>{stop();go(index-1);};
+  $('next').onclick=()=>{stop();go(index+1);};
+  $('reset').onclick=()=>{
+    if (mode==='demo') {stop();go(0);}
+    else if (visible(manual).length) open('confirm');
+  };
+  $('clear').onclick=()=>{manual=Table.fresh();undo=[];$('confirm').close();render();};
+  $('undo').onclick=()=>{if (undo.length) {manual=undo.pop();render();}};
+  $('finish').onclick=()=>edit(Table.advance);
+  $('ranks').innerHTML=BJ.ranks.map(r=>'<button data-rank="'+r+'">'+r+'</button>').join('');
+  all('[data-rank]').forEach(b=>b.onclick=()=>edit(s=>Table.add(s,b.dataset.rank,rules.decks)));
+  all('[data-target]').forEach(b=>b.onclick=()=>target(b.dataset.target));
+  $('playerHand').onclick=()=>target('player');
+  $('dealerHand').onclick=()=>target('dealer');
+  document.addEventListener('keydown',e=>{
+    if (e.metaKey||e.ctrlKey||e.altKey||document.querySelector('dialog[open]')||e.target.matches('select,input')) return;
+    if (e.target.matches('[role=button]') && ['Enter',' '].includes(e.key)) {
+      e.preventDefault();e.target.click();return;
+    }
+    if (mode==='demo') {
+      if (e.key==='ArrowRight') $('next').click();
+      else if (e.key==='ArrowLeft') $('prev').click();
+      else if (e.key===' ' && !e.target.matches('button:focus-visible')) play();
+      else return;
+    } else {
+      const key=e.key.toUpperCase(), r=['0','T'].includes(key)?'10':key;
+      if (BJ.ranks.includes(r)) edit(s=>Table.add(s,r,rules.decks));
+      else if (key==='BACKSPACE') $('undo').click();
+      else if (key==='ENTER' && !e.target.matches('button:focus-visible')) $('finish').click();
+      else return;
+    }
+    e.preventDefault();
+  });
+  document.addEventListener('visibilitychange',()=>{if (document.hidden) stop();});
+  window.addEventListener('resize',recent);
+  describeRules();render();
+})();
+
+</script>
+</body>
+</html>
